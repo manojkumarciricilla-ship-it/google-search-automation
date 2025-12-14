@@ -2,17 +2,25 @@ pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
+        stage('Create Virtual Environment') {
+            steps {
+                bat '''
+                python -m venv venv
+                '''
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
-                sh '''
-                python -m venv venv
-                . venv/bin/activate
+                bat '''
+                call venv\\Scripts\\activate
                 pip install --upgrade pip
                 pip install -r requirements.txt
                 '''
@@ -21,8 +29,8 @@ pipeline {
 
         stage('Run Selenium Tests') {
             steps {
-                sh '''
-                . venv/bin/activate
+                bat '''
+                call venv\\Scripts\\activate
                 pytest -v
                 '''
             }
@@ -34,10 +42,10 @@ pipeline {
             echo "Test execution completed"
         }
         success {
-            echo "Build SUCCESS"
+            echo "BUILD SUCCESS"
         }
         failure {
-            echo "Build FAILED"
+            echo "BUILD FAILED"
         }
     }
 }
